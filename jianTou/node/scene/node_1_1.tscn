@@ -36,6 +36,7 @@ tile_set = SubResource("TileSet_dq24f")
 
 [node name="player" parent="." unique_id=1430988901 instance=ExtResource("2_qolct")]
 position = Vector2(195, 220)
+UnlockAttacksAtStart = false
 
 [node name="CoinW" type="Sprite2D" parent="." unique_id=689419191]
 position = Vector2(254, 257)

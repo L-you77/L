@@ -9,8 +9,9 @@
 [ext_resource type="Texture2D" uid="uid://cy2porc5054ta" path="res://ps/player/JiaZai/5.png" id="7_logo5"]
 [ext_resource type="Texture2D" uid="uid://dxbm3ym5nplxw" path="res://ps/ui/jiXu.png" id="8_start"]
 [ext_resource type="Texture2D" uid="uid://dt0gs2e7hmyny" path="res://ps/ui/tuiChu.png" id="9_exit"]
-[ext_resource type="Theme" path="res://ps/ui/card_button_theme.tres" id="t_card"]
+[ext_resource type="Texture2D" uid="uid://tyovsrkbrckk" path="res://ps/12+.png" id="12_4uq2j"]
 [ext_resource type="PackedScene" path="res://node/ui/menu_background.tscn" id="bg_scene"]
+[ext_resource type="Theme" uid="uid://ckgywlcv6h17n" path="res://ps/ui/card_button_theme.tres" id="t_card"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_logo"]
 animations = [{
@@ -50,11 +51,6 @@ GameScenePath = "res://node/scene/home_2.tscn"
 
 [node name="Background" parent="." unique_id=2010000002 instance=ExtResource("bg_scene")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 Dark = true
 
 [node name="Logo" type="AnimatedSprite2D" parent="." unique_id=2010000003]
@@ -125,12 +121,12 @@ grow_vertical = 2
 focus_mode = 0
 theme = ExtResource("t_card")
 
-[node name="Icon" type="TextureRect" parent="StartButton"]
+[node name="Icon" type="TextureRect" parent="StartButton" unique_id=1544718541]
 layout_mode = 0
-offset_left = 18
-offset_top = 18
-offset_right = 78
-offset_bottom = 78
+offset_left = 18.0
+offset_top = 18.0
+offset_right = 78.0
+offset_bottom = 78.0
 mouse_filter = 2
 texture = ExtResource("8_start")
 expand_mode = 1
@@ -152,12 +148,12 @@ grow_vertical = 2
 focus_mode = 0
 theme = ExtResource("t_card")
 
-[node name="Icon" type="TextureRect" parent="ExitButton"]
+[node name="Icon" type="TextureRect" parent="ExitButton" unique_id=988834558]
 layout_mode = 0
-offset_left = 18
-offset_top = 18
-offset_right = 78
-offset_bottom = 78
+offset_left = 18.0
+offset_top = 18.0
+offset_right = 78.0
+offset_bottom = 78.0
 mouse_filter = 2
 texture = ExtResource("9_exit")
 expand_mode = 1
@@ -200,3 +196,7 @@ theme_override_font_sizes/font_size = 22
 text = "EXIT"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="12+" type="Sprite2D" parent="." unique_id=480356119]
+position = Vector2(1021, 515)
+texture = ExtResource("12_4uq2j")

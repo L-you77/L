@@ -102,3 +102,42 @@
   六关 → 一次性 `AddCoins(20)`，存档 `[tutorial] clears / reward_claimed`。
 - `Coin` 用 `BodyEntered` 检测玩家**本体**（layer 0 / mask 4=PlayerBody / monitorable=false），
   不参与任何伤害层，无敌帧期间照样能捡。收集后 player.AddCoin → 发 Collected 信号 → 放大淡出 → QueueFree。
+
+## 发布目标：抖音小游戏（2026-10-22 调研结论）
+- **当前 C# 项目无法直接导出抖音小游戏**：官方 Godot 适配文档明确「C# 及其他语言 不支持」，
+  且 Godot .NET 版本身不支持 Web 导出（wasm 里跑不了 .NET）。
+- 必须转 **GDScript**（约 9138 行 C# → 约 8000 行 gd），渲染器要从 `mobile` 换 `compatibility`。
+- 官方 `addons/ttsdk` 只推荐 **Godot 4.5**、文档写「暂时仅竖屏」；
+  开源 `godot_for_minigame`（MIT）支持 **4.6.1** 且导出时**可选方向（含 landscape）** —— 横屏只能走它。
+- 包体：主包 ≤ 4MB / 总包 ≤ 20MB。**WASM 引擎（3~6MB）必须进分包**；
+  `ps/font/simhei.ttf`（9.4MB）必须子集化；`audio/bgm`（4.3MB）转 ogg 或放分包。
+  图片只有 259KB，不是问题。
+- **微信比抖音更适合本项目**：Godot 中国站（godot-cn.com/solutions/wechat-mini-game）提供
+  「引擎+导出模板」整合包，**适配 Godot 4.6.1**，内置 5 个微信 API 单例（登录/授权/分享/广告/环境检测）+ Demo。
+  微信 `game.json` 的 `deviceOrientation` **完全支持 landscape**；包体主包 4MB、**总包 30MB**（抖音 20MB）。
+  真机坑：iOS 微信基础库 3.17 不认 Wasm EH section → **必须用整合包配套版本，别自己升到 4.7**。
+- 用户决定：**先出方案不动代码**、方向选**横屏横版**。
+  方案见 `docs/douyin_minigame_plan.md`（迁移映射/API 差异，两平台通用）
+  与 `docs/wechat_minigame_plan.md`（微信专属：整合包、横屏配置、真机坑、上架差异）。
+- **P0 必须先验证横屏**（空项目导出 landscape，抖音开发者工具看），验证不过再考虑竖屏玩法或换引擎；
+  在验证前不要改动现有 C# 项目。
+- **Epic Games Store 是唯一不用改代码的路径**（桌面版导出原生支持 C#，无包体/横竖屏限制）：
+  $100/游戏提交费（可回收），前 $1M 收入 100% 归开发者，之后 88/12；BuildPatchTool 上传，
+  上传后 **7 天内要把 binary 设为 active** 否则被删；产品名创建后不可改。
+  技术关键：csproj 加 `<PublishSelfContained>true</PublishSelfContained>` + `<RuntimeIdentifier>win-x64</RuntimeIdentifier>`，
+  否则玩家机器没装 .NET 8 Desktop Runtime 会双击无反应。方案见 `docs/epic_plan.md`。
+- 建议顺序：**先 itch.io 免费验证**（.NET 运行时/分辨率/存档是否在别人的电脑上正常）→ 再 Epic / Steam。
+- **小游戏上线费用（2026-10 核实）**：注册与上架**免费**。
+  微信个人主体**不支持也不需要微信认证**（300 元/年是企业的）；抖音个人实名免费。
+  软著官方登记费已停征（**免费**，30~60 工作日；加急代办 300~1000 元可选）。
+  备案（工信部小程序备案）免费，10~30 工作日。
+  **个人主体只能广告变现、不能内购**（要内购必须企业主体 + 版号）。
+  真正的成本是**时间**：软著 + 备案的等待期，以及 9138 行 C# → GDScript 的迁移工作量。
+- **抖音小游戏入驻要点（官方文档）**：入口 `game.open-douyin.com`，可用手机号/邮箱/抖音号注册。
+  注册后是**"申请开发制"**——要提交【申请创建】审批（约 2 个工作日），
+  且申请时 **"小游戏体验路径"是必填项**，要填可体验的测试链接，无法体验会驳回（所以要有可玩 Demo 再申请）。
+  主体认证：个人=身份证+手机号三要素（或银行卡四要素）；**主体类型选定后不可变更**（个人→企业不支持）。
+  个人主体可建 25 个游戏、只能广告变现；企业 50 个。
+- **`minigame_probe/` 是 P0 横屏探针工程**（独立 Godot 项目，纯 GDScript，1280×720、gl_compatibility、横屏）。
+  目录内的 `.gdignore` 让主项目忽略它，**不影响现有 C# 游戏**。用它验证：横屏是否正常、触摸/按钮、
+  安全区位置、每帧渲染（转动的方块 + FPS）、GDScript 在 WASM 里能否跑。用法见该目录 README。

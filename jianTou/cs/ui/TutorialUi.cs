@@ -29,10 +29,20 @@ public partial class TutorialUi : CanvasLayer
 	[Export] public bool EnablePauseButton = true;
 
 	/// <summary>
-	/// 进关时把所有触摸按钮直接显示出来（主线关卡用：左右上下 + 近战 + 远程全开）。
+	/// 进关时把所有触摸按钮直接显示出来（跑酷关卡用：左右上下 + 近战 + 远程全开）。
 	/// 教学关不用勾，交给 TutorialLevel 的各个 Show*Button 控制。
 	/// </summary>
 	[Export] public bool ShowAllButtonsOnStart = false;
+
+	/// <summary>
+	/// 近战 / 远程这两个攻击按钮的可见性要不要跟着玩家的武器解锁状态走（默认开）。
+	///
+	/// 开了之后：没解锁武器就不显示对应按钮，三选一抽到"解锁近战 / 解锁远程"之后自动出现，
+	/// 而且**不用每个关卡场景单独配** —— 按钮和实际能不能打出来永远一致。
+	/// 跑酷关卡一开局武器就是解锁的，所以照样显示。
+	/// 极少数想"先给个按钮但不能用"的教学演示，把它关掉即可。
+	/// </summary>
+	[Export] public bool FollowWeaponUnlock = true;
 
 	/// <summary>
 	/// 这一层 UI 的绘制层级（默认 5，在关卡画面之上、强化界面 10 之下）。
@@ -56,6 +66,8 @@ public partial class TutorialUi : CanvasLayer
 	private Label _upgradeLabel;
 	private Label _titleLabel;
 	private Player _player;
+	private CanvasItem _btnNearHit;
+	private CanvasItem _btnFarHit;
 	private bool _paused;
 
 	public override void _Ready()
@@ -69,6 +81,7 @@ public partial class TutorialUi : CanvasLayer
 		_hint = GetNodeOrNull<Label>("Root/Hint");
 		_upgradeLabel = GetNodeOrNull<Label>("Root/UpgradeLabel");
 		_titleLabel = GetNodeOrNull<Label>("Root/TitleLabel");
+		CacheAttackButtons();
 		BindPlayer();
 
 		Bind("Root/PauseButton", () => SetPaused(true));
@@ -214,10 +227,49 @@ public partial class TutorialUi : CanvasLayer
 			return;
 		}
 
+		// 攻击按钮永远跟着"武器到底解锁了没有"走，避免出现"按钮亮着但按了没反应"
+		SyncAttackButtons();
+
 		bool shouldShow = !GetTree().Paused;
 		if (_touchLayer.Visible != shouldShow)
 		{
 			_touchLayer.Visible = shouldShow;
+		}
+	}
+
+	/// <summary>攻击按钮（近战 / 远程）的引用先缓存起来，免得每帧 FindChild。</summary>
+	private void CacheAttackButtons()
+	{
+		_btnNearHit = FindChild("TBtnNH", true, false) as CanvasItem;
+		_btnFarHit = FindChild("TBtnFH", true, false) as CanvasItem;
+	}
+
+	/// <summary>
+	/// 让近战 / 远程按钮的显隐和玩家的武器状态保持一致：
+	/// 没解锁就藏起来，三选一抽到"解锁近战 / 解锁远程"之后自动出现。
+	/// 这样主线、教学、跑酷三种关卡不用各配一套开关，也不会出现按钮和实际能力对不上的情况。
+	/// </summary>
+	private void SyncAttackButtons()
+	{
+		if (!FollowWeaponUnlock)
+		{
+			return;
+		}
+
+		if (_player == null || !IsInstanceValid(_player))
+		{
+			return;
+		}
+
+		SetVisibleIfChanged(_btnNearHit, _player.HasNearHit);
+		SetVisibleIfChanged(_btnFarHit, _player.HasFarHit);
+	}
+
+	private static void SetVisibleIfChanged(CanvasItem item, bool visible)
+	{
+		if (item != null && IsInstanceValid(item) && item.Visible != visible)
+		{
+			item.Visible = visible;
 		}
 	}
 
